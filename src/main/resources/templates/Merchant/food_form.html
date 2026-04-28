@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${isEdit} ? '编辑菜品' : '添加菜品'">菜品管理 - MiniOrd</title>
+  <style>
+    /* 麦当劳风格配色 */
+    :root {
+      --primary: #DA291C;
+      --secondary: #FFC72C;
+      --accent: #FFD700;
+      --dark: #1C1C1C;
+      --light: #FFF8DC;
+      --gray: #E8E8E8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--light);
+      color: var(--dark);
+      min-height: 100vh;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding-top: 20px;
+    }
+
+    /* 头部 */
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .back-btn {
+      background: white;
+      color: var(--dark);
+      padding: 10px 15px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: all 0.3s;
+    }
+
+    .back-btn:hover {
+      transform: translateX(-3px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--dark);
+    }
+
+    .page-title::before {
+      content: "🍔 ";
+    }
+
+    /* 表单卡片 */
+    .form-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .form-header {
+      background: linear-gradient(135deg, var(--primary), #B71C1C);
+      padding: 25px 30px;
+      color: white;
+    }
+
+    .form-header h2 {
+      font-size: 20px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-body {
+      padding: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--dark);
+      font-size: 14px;
+    }
+
+    .form-group label::before {
+      content: "• ";
+      color: var(--primary);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--gray);
+      border-radius: 10px;
+      font-size: 15px;
+      transition: all 0.3s;
+      background-color: var(--light);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      background-color: white;
+      box-shadow: 0 0 0 3px rgba(218, 41, 28, 0.1);
+    }
+
+    textarea.form-control {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    select.form-control {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23333' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+    }
+
+    /* 图片预览 */
+    .image-preview {
+      margin-top: 10px;
+      width: 150px;
+      height: 150px;
+      border-radius: 15px;
+      border: 3px dashed var(--gray);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--light);
+    }
+
+    .image-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .image-preview-text {
+      color: #999;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    /* 错误提示 */
+    .error-text {
+      color: var(--primary);
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    /* 按钮 */
+    .btn-group {
+      display: flex;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #B71C1C);
+      color: white;
+      box-shadow: 0 4px 12px rgba(218, 41, 28, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(218, 41, 28, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--gray);
+      color: var(--dark);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-secondary:hover {
+      background: #d0d0d0;
+    }
+
+    /* 提示信息 */
+    .alert {
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    /* 价格输入 */
+    .price-input {
+      position: relative;
+    }
+
+    .price-input::before {
+      content: "¥";
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .price-input input {
+      padding-left: 35px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 提示信息 -->
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <!-- 页面头部 -->
+    <div class="page-header">
+      <a th:href="@{/merchant/dashboard}" class="back-btn">← 返回</a>
+      <h1 class="page-title" th:text="${isEdit} ? '编辑菜品' : '添加菜品'">菜品管理</h1>
+    </div>
+
+    <!-- 表单卡片 -->
+    <div class="form-card">
+      <div class="form-header">
+        <h2 th:text="${isEdit} ? '📝 修改菜品信息' : '➕ 添加新菜品'">菜品信息</h2>
+      </div>
+
+      <div class="form-body">
+        <form th:action="${isEdit} ? @{/merchant/food/edit/{id}(id=${food.id})} : @{/merchant/food/add}"
+              th:object="${DishForm}"
+              method="post">
+
+          <div class="form-group">
+            <label for="name">菜品名称 *</label>
+            <input type="text" 
+                   id="name" 
+                   th:field="*{name}" 
+                   class="form-control"
+                   placeholder="例如：巨无霸汉堡"
+                   required>
+            <span class="error-text" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="description">菜品描述</label>
+            <textarea id="description" 
+                      th:field="*{description}" 
+                      class="form-control"
+                      placeholder="描述菜品的特色、口味等..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="price">价格 (元) *</label>
+            <div class="price-input">
+              <input type="number" 
+                     id="price" 
+                     th:field="*{price}" 
+                     class="form-control"
+                     placeholder="0.00"
+                     step="0.01"
+                     min="0"
+                     required>
+            </div>
+            <span class="error-text" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="foodType">菜品类型 *</label>
+            <select id="foodType" th:field="*{foodType}" class="form-control" required>
+              <option value="">请选择类型</option>
+              <option value="MAIN">🍔 主菜</option>
+              <option value="DESSERT">🍰 点心</option>
+              <option value="DRINK">🥤 饮料</option>
+            </select>
+            <span class="error-text" th:if="${#fields.hasErrors('foodType')}" th:errors="*{foodType}"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="image">图片URL</label>
+            <input type="text" 
+                   id="image" 
+                   th:field="*{image}" 
+                   class="form-control"
+                   placeholder="https://example.com/food.jpg">
+            <div class="image-preview" id="imagePreview">
+              <span class="image-preview-text">图片预览</span>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <a th:href="@{/merchant/dashboard}" class="btn btn-secondary">取消</a>
+            <button type="submit" class="btn btn-primary">
+              <span th:text="${isEdit} ? '💾 保存修改' : '➕ 添加菜品'">提交</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 图片预览
+    document.getElementById('image').addEventListener('input', function() {
+      const preview = document.getElementById('imagePreview');
+      const url = this.value.trim();
+      
+      if (url) {
+        preview.innerHTML = '<img src="' + url + '" alt="预览" onerror="this.parentElement.innerHTML=\'<span class=' + '\"image-preview-text\"' + '>图片加载失败</span>\'' + '">';
+      } else {
+        preview.innerHTML = '<span class="image-preview-text">图片预览</span>';
+      }
+    });
+  </script>
+</body>
+</html>

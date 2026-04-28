@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+  <meta charset="UTF-8">
+  <title>订单确认</title>
+  <style>
+    :root {
+      --primary: #DA291C;
+      --secondary: #FFC72C;
+      --accent: #FFD700;
+      --dark: #1C1C1C;
+      --light: #FFF8DC;
+      --gray: #E8E8E8;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--light);
+      color: var(--dark);
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 30px;
+      background-color: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    .success-icon {
+      font-size: 80px;
+      color: #4CAF50;
+      margin-bottom: 20px;
+      animation: bounce 1s ease;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+      40% {transform: translateY(-30px);}
+      60% {transform: translateY(-15px);}
+    }
+
+    .order-success {
+      color: #4CAF50;
+      font-size: 28px;
+      margin-bottom: 30px;
+      font-weight: bold;
+    }
+
+    .order-details {
+      border: none;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 30px;
+      text-align: left;
+      background-color: white;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .order-details::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 100%;
+      background: linear-gradient(to bottom, var(--primary), var(--secondary));
+    }
+
+    .order-details h3 {
+      color: var(--dark);
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .order-details h3::before {
+      content: "📦";
+      margin-right: 10px;
+    }
+
+    .order-info {
+      margin-bottom: 20px;
+    }
+
+    .order-info p {
+      margin: 10px 0;
+    }
+
+    .order-info strong {
+      display: inline-block;
+      width: 80px;
+      color: #666;
+    }
+
+    .order-items {
+      margin-top: 25px;
+      border-top: 1px dashed var(--gray);
+      padding-top: 20px;
+    }
+
+    .order-items h4 {
+      margin: 0 0 15px 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .order-items h4::before {
+      content: "🍽️";
+      margin-right: 10px;
+    }
+
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--gray);
+    }
+
+    .order-item:last-child {
+      border-bottom: none;
+    }
+
+    .order-item-name {
+      color: var(--dark);
+    }
+
+    .order-item-price {
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .order-total {
+      text-align: right;
+      font-weight: bold;
+      margin-top: 20px;
+      font-size: 18px;
+      color: var(--dark);
+    }
+
+    .order-total span:last-child {
+      color: var(--primary);
+      font-size: 20px;
+      margin-left: 10px;
+    }
+
+    .action-buttons {
+      margin-top: 30px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .action-buttons a {
+      display: inline-block;
+      padding: 12px 30px;
+      text-decoration: none;
+      border-radius: 30px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .continue-btn {
+      background: linear-gradient(135deg, var(--secondary), #FFB300);
+      color: var(--dark);
+      box-shadow: 0 4px 15px rgba(255, 199, 44, 0.3);
+    }
+
+    .history-btn {
+      background: linear-gradient(135deg, var(--primary), #B71C1C);
+      color: white;
+      box-shadow: 0 4px 15px rgba(218, 41, 28, 0.3);
+    }
+
+    .action-buttons a:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+      .container {
+        margin: 20px;
+        padding: 20px;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .action-buttons a {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="success-icon">✓</div>
+  <div class="order-success">订单提交成功！</div>
+
+  <div class="order-details">
+    <h3>订单信息</h3>
+    <div class="order-info">
+      <p><strong>订单号:</strong> <span th:text="${order.orderNumber}">ORD123456</span></p>
+      <p><strong>下单时间:</strong> <span th:text="${#dates.format(order.createTime, 'yyyy-MM-dd HH:mm:ss')}">2025-05-31 00:00:00</span></p>
+      <p><strong>订单状态:</strong> <span th:text="${order.status.getDescription()}">状态</span></p>
+      <p><strong>订单类型:</strong> <span th:text="${order.orderType.getDescription()}">类型</span></p>
+    </div>
+
+    <div class="order-items">
+      <h4>商品明细</h4>
+      <div th:each="item : ${order.orderItems}" class="order-item">
+        <span class="order-item-name" th:text="${item.food.name} + ' × ' + ${item.quantity}">商品 × 数量</span>
+        <span class="order-item-price" th:text="'¥' + ${item.subtotal}">小计</span>
+      </div>
+      <div class="order-total">
+        <span>总计: </span>
+        <span th:text="'¥' + ${order.totalPrice}">0.00</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-buttons">
+    <a href="/food/list" class="continue-btn">继续点餐</a>
+    <a href="/order/history" class="history-btn">查看订单历史</a>
+  </div>
+</div>
+</body>
+</html>

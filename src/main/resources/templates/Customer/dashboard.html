@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+  <meta charset="UTF-8">
+  <title>菜品列表</title>
+  <style>
+    /* 基础样式 - 麦当劳风格 */
+    :root {
+      --primary: #DA291C; /* 主色调 - 麦当劳红 */
+      --secondary: #FFC72C; /* 次色调 - 麦当劳金黄 */
+      --accent: #FFD700; /* 强调色 - 金色 */
+      --dark: #1C1C1C; /* 深色文字 */
+      --light: #FFF8DC; /* 浅色背景 */
+      --gray: #E8E8E8; /* 灰色边框 */
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      min-height: 100vh;
+      background-color: var(--light);
+      color: var(--dark);
+    }
+
+    /* 头部样式 */
+    .header {
+      background: linear-gradient(135deg, var(--primary), #FF8E8E);
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      display: flex;
+      align-items: center;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .logo::before {
+      content: "🍔";
+      margin-right: 10px;
+      font-size: 28px;
+    }
+
+    /* 左侧导航菜单 */
+    .sidebar {
+      width: 160px;
+      background-color: white;
+      padding: 90px 20px 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      box-shadow: 3px 0 15px rgba(0,0,0,0.1);
+      z-index: 90;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .nav-item {
+      margin-bottom: 8px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      color: var(--dark);
+      text-decoration: none;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      font-size: 15px;
+    }
+
+    /*.nav-link:hover, .nav-link.active {*/
+    /*  background-color: rgba(255, 107, 107, 0.1);*/
+    /*  color: var(--primary);*/
+    /*  transform: translateX(5px);*/
+    /*}*/
+    .nav-item:hover .nav-link {
+      background-color: rgba(255, 107, 107, 0.1);
+      color: var(--primary);
+      transform: translateX(5px);
+    }
+
+    /* 新增悬停展开规则 */
+    .nav-item:hover .submenu {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .nav-link::before {
+      content: "•";
+      color: var(--primary);
+      margin-right: 10px;
+      font-size: 20px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .nav-link:hover::before, .nav-link.active::before {
+      opacity: 1;
+    }
+
+    /* 分类子菜单 */
+    .submenu {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0 20px;
+      display: none;
+      border-left: 2px dashed rgba(78, 205, 196, 0.3);
+    }
+
+    .submenu.show {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .submenu .nav-link {
+      padding: 8px 15px;
+      font-size: 14px;
+    }
+
+    /* 主内容区域 */
+    .main-content {
+      flex: 1;
+      margin-left: 200px;
+      padding: 90px 30px 30px;
+      width: calc(100% - 230px);
+      background-color: white;
+      min-height: calc(100vh - 120px);
+      border-radius: 15px 0 0 0;
+      box-shadow: -5px 0 15px rgba(0,0,0,0.05);
+    }
+
+    /* 搜索框 */
+    .search-container {
+      padding: 20px 0;
+      text-align: right;
+      margin-right: 20px;
+    }
+
+    .search-input {
+      padding: 12px 20px;
+      width: 300px;
+      border: 2px solid var(--secondary);
+      border-radius: 30px;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      background-color: rgba(247, 255, 247, 0.8);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+    }
+
+    .search-button {
+      padding: 12px 25px;
+      background: linear-gradient(135deg, var(--secondary), #6ED3D0);
+      color: white;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+      margin-left: 10px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(78, 205, 196, 0.3);
+    }
+
+    .search-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(78, 205, 196, 0.4);
+    }
+
+    /* 菜品展示区域 */
+    .food-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 25px;
+      justify-content: flex-start;
+    }
+
+    .food-card {
+      width: calc(25% - 25px);
+      min-width: 220px;
+      border: none;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      background: white;
+      position: relative;
+      animation: fadeInUp 0.6s ease forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .food-card:nth-child(1) { animation-delay: 0.1s; }
+    .food-card:nth-child(2) { animation-delay: 0.2s; }
+    .food-card:nth-child(3) { animation-delay: 0.3s; }
+    .food-card:nth-child(4) { animation-delay: 0.4s; }
+    .food-card:nth-child(5) { animation-delay: 0.5s; }
+    .food-card:nth-child(6) { animation-delay: 0.6s; }
+
+    .food-card a {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      height: 100%;
+    }
+
+    .food-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 14px 28px rgba(0,0,0,0.12);
+    }
+
+    .food-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .food-card:hover .food-image {
+      transform: scale(1.05);
+    }
+
+    .food-info {
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+    }
+
+    .food-info h3 {
+      margin: 0;
+      font-size: 16px;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    .food-info p {
+      margin: 0;
+      font-weight: bold;
+      background: linear-gradient(135deg, var(--primary), #B71C1C);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      box-shadow: 0 3px 6px rgba(218, 41, 28, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .food-card:hover .food-info p {
+      transform: scale(1.05);
+    }
+
+    /* 购物车侧边栏 */
+    .cart-sidebar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 380px;
+      height: 100vh;
+      background-color: white;
+      box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+      padding: 25px;
+      overflow-y: auto;
+      z-index: 1000;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .cart-sidebar.open {
+      transform: translateX(0);
+    }
+
+    .cart-sidebar h2 {
+      color: var(--primary);
+      border-bottom: 2px solid var(--secondary);
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+    }
+
+    .cart-sidebar h2::before {
+      content: "🍔";
+      margin-right: 10px;
+    }
+
+    /* 购物车按钮 */
+    .cart-toggle {
+      position: fixed;
+      bottom: 40px;
+      right: 40px;
+      background: linear-gradient(135deg, var(--secondary), #FFB300) !important;
+      color: var(--dark) !important;
+      border: none;
+      border-radius: 50%;
+      width: 70px;
+      height: 70px;
+      font-size: 28px;
+      cursor: pointer;
+      z-index: 1001;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(255, 199, 44, 0.4);
+      transition: all 0.3s ease, opacity 0.3s ease;
+    }
+
+    .cart-toggle:hover {
+      transform: scale(1.1) rotate(10deg);
+      box-shadow: 0 8px 25px rgba(255, 107, 107, 0.6);
+    }
+
+    .cart-toggle::after {
+      content: attr(data-count);
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background-color: var(--accent);
+      color: var(--dark);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .cart-toggle.hidden {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.8) rotate(10deg);
+      pointer-events: none;
+    }
+
+    /* 购物车内容样式 */
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px dashed var(--gray);
+      transition: all 0.3s ease;
+    }
+
+    .cart-item:hover {
+      background-color: rgba(247, 255, 247, 0.5);
+      transform: translateX(5px);
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quantity-btn {
+      width: 32px;
+      height: 32px;
+      background-color: var(--light);
+      border: 1px solid var(--gray);
+      text-align: center;
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .quantity-btn:hover {
+      background-color: var(--secondary);
+      color: white;
+      border-color: var(--secondary);
+    }
+
+    .remove-btn {
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s ease;
+      padding: 5px;
+      border-radius: 4px;
+    }
+
+    .remove-btn:hover {
+      background-color: rgba(255, 107, 107, 0.1);
+      transform: scale(1.1);
+    }
+
+    .cart-summary {
+      text-align: right;
+      margin-top: 25px;
+      font-weight: bold;
+      padding: 20px 0;
+      border-top: 2px solid var(--secondary);
+    }
+
+    .cart-summary p {
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+
+    .cart-summary span {
+      color: var(--primary);
+      font-size: 20px;
+    }
+
+    .checkout-btn {
+      padding: 14px;
+      background: linear-gradient(135deg, #4CAF50, #66BB6A);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+      width: 100%;
+      font-size: 16px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+    }
+
+    .checkout-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(76, 175, 80, 0.4);
+    }
+
+    .clear-btn {
+      padding: 14px;
+      background: linear-gradient(135deg, #f44336, #EF5350);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+      width: 100%;
+      font-size: 16px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(244, 67, 54, 0.3);
+    }
+
+    .clear-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(244, 67, 54, 0.4);
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0,0,0,0.5);
+      z-index: 999;
+      display: none;
+      backdrop-filter: blur(3px);
+      transition: all 0.3s ease;
+    }
+
+    .overlay.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* 空状态提示 */
+    .empty-message {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+
+    /* 配送方式选择样式 */
+    .delivery-options {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px dashed var(--gray);
+    }
+
+    .option-buttons {
+      display: flex;
+      gap: 10px;
+      margin-left: 10px;
+    }
+
+    .delivery-option {
+      padding: 10px 18px;
+      background-color: var(--light);
+      border: 1px solid var(--gray);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 14px;
+    }
+
+    .delivery-option.selected {
+      background: linear-gradient(135deg, var(--secondary), #6ED3D0);
+      color: white;
+      border-color: var(--secondary);
+      box-shadow: 0 3px 6px rgba(78, 205, 196, 0.2);
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 1200px) {
+      .food-card {
+        width: calc(33.333% - 25px);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .food-card {
+        width: calc(50% - 25px);
+      }
+
+      .sidebar {
+        width: 160px;
+      }
+
+      .main-content {
+        margin-left: 180px;
+        width: calc(100% - 200px);
+      }
+
+      .cart-sidebar {
+        width: 320px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .food-card {
+        width: 100%;
+      }
+
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        width: 220px;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding-top: 80px;
+        width: 100%;
+      }
+
+      .search-container {
+        text-align: center;
+        margin-right: 0;
+      }
+
+      .search-input {
+        width: 70%;
+      }
+
+      .cart-toggle {
+        bottom: 20px;
+        right: 20px;
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- 顶部导航栏 -->
+<div class="header">
+  <div class="logo">
+    <span>🍔 您好，欢迎 </span>
+    <span th:text="${customer.user.username}" class="text-accent">用户</span>
+    <span> 光临</span>
+  </div>
+</div>
+
+
+<!-- 左侧导航菜单 -->
+<div class="sidebar">
+  <ul class="nav-menu">
+    <li class="nav-item">
+      <!-- 点餐主菜单项，点击时切换子菜单显示 -->
+<!--      <a href="#" class="nav-link active" onclick="toggleSubmenu('foodSubmenu')">点餐</a>-->
+      <a href="#" class="nav-link active" id="foodMenuTrigger">点餐</a>
+      <!-- 分类子菜单 -->
+      <ul id="foodSubmenu" class="submenu">
+<!--        <li class="nav-item">-->
+<!--          <a href="/food/list" class="nav-link">全部菜品</a>-->
+<!--        </li>-->
+        <li class="nav-item">
+          <!-- 主菜分类链接，type参数对应后端枚举值 -->
+          <a href="/food/list?type=MAIN" class="nav-link">主菜</a>
+        </li>
+        <li class="nav-item">
+          <!-- 甜点分类链接 -->
+          <a href="/food/list?type=DESSERT" class="nav-link">甜品</a>
+        </li>
+        <li class="nav-item">
+          <!-- 饮料分类链接 -->
+          <a href="/food/list?type=DRINK" class="nav-link">饮料</a>
+        </li>
+      </ul>
+    </li>
+    <li class="nav-item">
+      <!-- 历史订单链接 -->
+      <a href="/order/history" class="nav-link">历史订单</a>
+    </li>
+    <li class="nav-item">
+      <!-- 修改个人信息链接 -->
+      <a href="/customer/auth/profile/edit" class="nav-link">修改个人信息</a>
+    </li>
+  </ul>
+</div>
+
+<!-- 主内容区域 -->
+<div class="main-content">
+  <!-- 搜索框 - 已修改为右对齐 -->
+  <div class="search-container">
+    <form action="/search" method="get" onsubmit="return validateSearch()">
+      <input type="text" name="keyword" placeholder="搜索菜品名称" class="search-input">
+      <button type="submit" class="search-button">搜索</button>
+    </form>
+  </div>
+
+
+  <!-- 菜品展示区域 -->
+  <div class="food-container">
+    <!-- 遍历显示菜品 -->
+    <div th:each="food : ${foods}" class="food-card">
+      <a th:href="@{/food/{id}/detail(id=${food.id})}">
+        <img th:src="${food.image}" alt="菜品图片" class="food-image">
+        <div class="food-info">
+          <h3 th:text="${food.name}">菜品名称</h3>
+          <p th:text="'¥' + ${food.price}">价格</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- 购物车侧边栏 -->
+<button class="cart-toggle" onclick="toggleCart()" th:attr="data-count=${cartItems.size()}">🛒</button>
+<div class="overlay" id="cartOverlay" onclick="toggleCart()"></div>
+
+<div class="cart-sidebar" id="cartSidebar">
+  <h2>购物车</h2>
+
+  <!-- 购物车为空时的提示 -->
+  <div th:if="${cartItems.isEmpty()}">
+    <div style="text-align: center; padding: 40px 0;">
+      <div style="font-size: 80px; margin-bottom: 20px;">🛒</div>
+      <p style="font-size: 18px; color: #666; margin-bottom: 20px;">购物车空空如也</p>
+      <a href="/food/list" style="display: inline-block; padding: 10px 25px; background-color: var(--secondary); color: white; text-decoration: none; border-radius: 30px; font-weight: bold; transition: all 0.3s ease;">去点餐</a>
+    </div>
+  </div>
+
+  <!-- 购物车中的商品 -->
+  <div th:each="item : ${cartItems}" class="cart-item">
+    <div>
+      <p th:text="${item.name}" style="font-weight: 600;"></p>
+      <p th:text="'¥' + ${item.price}" style="color: #666; font-size: 14px;"></p>
+    </div>
+
+    <!-- 数量控制按钮 -->
+    <div class="quantity-control">
+      <span class="quantity-btn" th:onclick="'updateQuantity(' + ${item.id} + ', ' + (${item.quantity} - 1) + ')'">-</span>
+      <span th:text="${item.quantity}">1</span>
+      <span class="quantity-btn" th:onclick="'updateQuantity(' + ${item.id} + ', ' + (${item.quantity} + 1) + ')'">+</span>
+    </div>
+
+    <div>
+      <p th:text="'¥' + ${item.price * item.quantity}" style="font-weight: 600;"></p>
+      <p class="remove-btn" th:onclick="'removeFromCart(' + ${item.id} + ')'">移除</p>
+    </div>
+  </div>
+
+  <!-- 购物车汇总 -->
+  <div class="cart-summary" th:unless="${cartItems.isEmpty()}">
+    <div class="delivery-options">
+      <span style="font-weight: 600;">配送方式：</span>
+      <div class="option-buttons">
+        <button id="pickupBtn" class="delivery-option" onclick="selectDeliveryOption('PICKUP')">门店自取</button>
+        <button id="deliveryBtn" class="delivery-option" onclick="selectDeliveryOption('DELIVERY')">配送上门</button>
+      </div>
+    </div>
+    <p>总计: <span th:text="'¥' + ${totalPrice}">0.00</span></p>
+    <button class="clear-btn" onclick="clearCart()">清空购物车</button>
+    <button class="checkout-btn" onclick="checkout()">结算</button>
+  </div>
+</div>
+
+<script>
+  //搜索框为空时执行
+  function validateSearch() {
+    const keyword = document.querySelector('input[name="keyword"]').value.trim();
+    if (keyword === '') {
+      alert('请输入搜索关键词');
+      return false; // 阻止表单提交
+    }
+    return true;
+  }
+
+  // 切换购物车显示/隐藏
+  function toggleCart() {
+    const sidebar = document.getElementById('cartSidebar');
+    const overlay = document.getElementById('cartOverlay');
+    const cartButton = document.querySelector('.cart-toggle');
+
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('active');
+
+    // 切换购物车按钮的显示状态
+    cartButton.classList.toggle('hidden');
+  }
+
+  // 切换子菜单显示
+  // function toggleSubmenu(id) {
+  //   const submenu = document.getElementById(id);
+  //   submenu.classList.toggle('show');
+  //   return false; // 阻止默认链接行为
+  // }
+  document.addEventListener('DOMContentLoaded', function() {
+    const navItem = document.querySelector('.nav-item');
+    const submenu = document.getElementById('foodSubmenu');
+
+    // 防止鼠标移出时立即收起（增加延迟）
+    let hideTimeout;
+
+    navItem.addEventListener('mouseenter', function() {
+      clearTimeout(hideTimeout);
+      submenu.classList.add('show');
+    });
+
+    navItem.addEventListener('mouseleave', function() {
+      hideTimeout = setTimeout(() => {
+        submenu.classList.remove('show');
+      }, 300); // 300ms延迟
+    });
+
+    // 子菜单也添加事件，防止移入子菜单时触发mouseleave
+    submenu.addEventListener('mouseenter', function() {
+      clearTimeout(hideTimeout);
+    });
+
+    submenu.addEventListener('mouseleave', function() {
+      hideTimeout = setTimeout(() => {
+        submenu.classList.remove('show');
+      }, 200);
+    });
+  });
+
+
+  // 选择配送方式
+  // 全局变量存储选择的配送方式
+  let selectedDeliveryOption = null;
+  function selectDeliveryOption(option) {
+    selectedDeliveryOption = option;
+
+    // 更新按钮样式
+    const pickupBtn = document.getElementById('pickupBtn');
+    const deliveryBtn = document.getElementById('deliveryBtn');
+
+    if (option === 'PICKUP') {
+      pickupBtn.classList.add('selected');
+      deliveryBtn.classList.remove('selected');
+    } else {
+      deliveryBtn.classList.add('selected');
+      pickupBtn.classList.remove('selected');
+    }
+  }
+
+  // 结算功能
+  function checkout() {
+    if (!selectedDeliveryOption) {
+      alert('请选择配送方式');
+      return;
+    }
+
+    if (confirm('确定要提交订单吗？')) {
+      // 使用表单提交配送方式
+      const form = document.createElement('form');
+      form.method = 'post';
+      form.action = '/order/checkout';
+
+      const optionInput = document.createElement('input');
+      optionInput.type = 'hidden';
+      optionInput.name = 'deliveryOption';
+      optionInput.value = selectedDeliveryOption;
+
+      form.appendChild(optionInput);
+      document.body.appendChild(form);
+      form.submit();
+    }
+  }
+
+  // 更新商品数量
+  function updateQuantity(foodId, quantity) {
+    if (quantity < 0) return;
+
+    console.log("Sending update request - foodId:", foodId, "quantity:", quantity);
+
+    fetch('/cart/update', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: `foodId=${foodId}&quantity=${quantity}`
+    })
+            .then(response => {
+              console.log("Response status:", response.status);
+              if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+              }
+              return response.json();
+            })
+            .then(data => {
+              console.log("Response data:", data);
+              if (data.success) {
+                refreshCartData(data);
+              } else {
+                alert('更新数量失败: ' + (data.message || '未知错误'));
+              }
+            })
+            .catch(error => {
+              console.error('Error details:', error);
+              alert('发生错误: ' + error.message);
+            });
+  }
+
+  // 从购物车移除商品
+  function removeFromCart(foodId) {
+    if (confirm('确定要移除这个商品吗？')) {
+      fetch(`/cart/remove/${foodId}`)
+              .then(response => response.json())
+              .then(data => {
+                if (data.success) {
+                  refreshCartData(data);
+                } else {
+                  alert('移除商品失败: ' + (data.message || '未知错误'));
+                }
+              })
+              .catch(error => {
+                console.error('Error:', error);
+                alert('发生错误，请重试');
+              });
+    }
+  }
+
+  // 清空购物车
+  function clearCart() {
+    if (confirm('确定要清空购物车吗？')) {
+      window.location.href = '/cart/clear';
+    }
+  }
+
+  // 刷新购物车数据
+  function refreshCartData(data) {
+    const cartSidebar = document.getElementById('cartSidebar');
+    const currentDeliveryOption = selectedDeliveryOption; // 保存当前选择的配送方式
+    const cartToggle = document.querySelector('.cart-toggle');
+
+    // 更新购物车图标上的数量
+    if (data.cartItems) {
+      cartToggle.setAttribute('data-count', data.cartItems.length);
+    } else {
+      cartToggle.setAttribute('data-count', '0');
+    }
+
+    if (!data.cartItems || data.cartItems.length === 0) {
+      // 购物车为空的情况
+      cartSidebar.innerHTML = `
+            <h2>购物车</h2>
+            <div style="text-align: center; padding: 40px 0;">
+              <div style="font-size: 80px; margin-bottom: 20px;">🛒</div>
+              <p style="font-size: 18px; color: #666; margin-bottom: 20px;">购物车空空如也</p>
+              <a href="/food/list" style="display: inline-block; padding: 10px 25px; background-color: var(--secondary); color: white; text-decoration: none; border-radius: 30px; font-weight: bold; transition: all 0.3s ease;">去点餐</a>
+            </div>
+            <div class="cart-summary">
+                <div class="delivery-options">
+                    <span style="font-weight: 600;">配送方式：</span>
+                    <div class="option-buttons">
+                        <button id="pickupBtn" class="delivery-option" onclick="selectDeliveryOption('PICKUP')">门店自取</button>
+                        <button id="deliveryBtn" class="delivery-option" onclick="selectDeliveryOption('DELIVERY')">配送上门</button>
+                    </div>
+                </div>
+                <p>总计: <span>¥0.00</span></p>
+                <button class="clear-btn" onclick="clearCart()">清空购物车</button>
+                <button class="checkout-btn" onclick="checkout()">结算</button>
+            </div>
+        `;
+    } else {
+      // 更新购物车商品列表
+      let cartItemsHTML = '';
+      data.cartItems.forEach(item => {
+        cartItemsHTML += `
+                <div class="cart-item">
+                    <div>
+                        <p style="font-weight: 600;">${item.name}</p>
+                        <p style="color: #666; font-size: 14px;">¥${item.price}</p>
+                    </div>
+                    <div class="quantity-control">
+                        <span class="quantity-btn" onclick="updateQuantity(${item.id}, ${item.quantity - 1})">-</span>
+                        <span>${item.quantity}</span>
+                        <span class="quantity-btn" onclick="updateQuantity(${item.id}, ${item.quantity + 1})">+</span>
+                    </div>
+                    <div>
+                        <p style="font-weight: 600;">¥${(item.price * item.quantity).toFixed(2)}</p>
+                        <p class="remove-btn" onclick="removeFromCart(${item.id})">移除</p>
+                    </div>
+                </div>
+            `;
+      });
+
+      // 更新总价
+      const totalPriceHTML = `¥${data.totalPrice.toFixed(2)}`;
+
+      // 组合完整的购物车HTML（包含配送方式选择）
+      cartSidebar.innerHTML = `
+            <h2>购物车</h2>
+            ${cartItemsHTML}
+            <div class="cart-summary">
+                <div class="delivery-options">
+                    <span style="font-weight: 600;">配送方式：</span>
+                    <div class="option-buttons">
+                        <button id="pickupBtn" class="delivery-option" onclick="selectDeliveryOption('PICKUP')">门店自取</button>
+                        <button id="deliveryBtn" class="delivery-option" onclick="selectDeliveryOption('DELIVERY')">配送上门</button>
+                    </div>
+                </div>
+                <p>总计: <span>${totalPriceHTML}</span></p>
+                <button class="clear-btn" onclick="clearCart()">清空购物车</button>
+                <button class="checkout-btn" onclick="checkout()">结算</button>
+            </div>
+        `;
+    }
+
+    // 恢复之前选择的配送方式
+    if (currentDeliveryOption) {
+      selectDeliveryOption(currentDeliveryOption);
+    }
+  }
+</script>
+</body>
+</html>

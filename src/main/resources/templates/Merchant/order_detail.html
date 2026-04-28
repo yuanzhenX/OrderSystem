@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>订单详情 - MiniOrd</title>
+  <style>
+    /* 麦当劳风格配色 */
+    :root {
+      --primary: #DA291C;
+      --secondary: #FFC72C;
+      --accent: #FFD700;
+      --dark: #1C1C1C;
+      --light: #FFF8DC;
+      --gray: #E8E8E8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--light);
+      color: var(--dark);
+      min-height: 100vh;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding-top: 20px;
+    }
+
+    /* 头部 */
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .back-btn {
+      background: white;
+      color: var(--dark);
+      padding: 10px 15px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: all 0.3s;
+    }
+
+    .back-btn:hover {
+      transform: translateX(-3px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--dark);
+    }
+
+    .page-title::before {
+      content: "📋 ";
+    }
+
+    /* 详情卡片 */
+    .detail-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--primary), #B71C1C);
+      padding: 20px 25px;
+      color: white;
+    }
+
+    .card-header h2 {
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-body {
+      padding: 25px;
+    }
+
+    /* 信息网格 */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .info-item {
+      background: var(--light);
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .info-label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    .info-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    /* 状态标签 */
+    .status-badge {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .status-preparing {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-ready {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-delivering {
+      background: #cce5ff;
+      color: #004085;
+    }
+
+    .status-completed {
+      background: #d1e7dd;
+      color: #0f5132;
+    }
+
+    .status-cancelled {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .type-badge {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .type-pickup {
+      background: var(--secondary);
+      color: var(--dark);
+    }
+
+    .type-delivery {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* 订单商品 */
+    .order-items {
+      border-top: 1px solid var(--gray);
+      padding-top: 20px;
+    }
+
+    .order-items h3 {
+      font-size: 16px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray);
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-name {
+      font-weight: 500;
+    }
+
+    .item-qty {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .item-subtotal {
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    /* 总计 */
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      border-top: 2px solid var(--primary);
+      margin-top: 15px;
+      font-size: 18px;
+    }
+
+    .total-label {
+      font-weight: bold;
+    }
+
+    .total-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .total-value::before {
+      content: "¥";
+    }
+
+    /* 操作按钮 */
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #B71C1C);
+      color: white;
+      box-shadow: 0 4px 12px rgba(218, 41, 28, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(218, 41, 28, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--gray);
+      color: var(--dark);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-secondary:hover {
+      background: #d0d0d0;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #28a745, #218838);
+      color: white;
+      box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+    }
+
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(40, 167, 69, 0.4);
+    }
+
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+      box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(220, 53, 69, 0.4);
+    }
+
+    /* 配送信息 */
+    .delivery-info {
+      background: #e8f4f8;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+
+    .delivery-info .info-label {
+      color: #004085;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 页面头部 -->
+    <div class="page-header">
+      <a th:href="@{/merchant/orders}" class="back-btn">← 返回订单列表</a>
+      <h1 class="page-title">订单详情</h1>
+    </div>
+
+    <!-- 基本信息卡片 -->
+    <div class="detail-card">
+      <div class="card-header">
+        <h2>📦 订单信息</h2>
+      </div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">订单号</div>
+            <div class="info-value" th:text="${order.orderNumber}">订单号</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">下单时间</div>
+            <div class="info-value" th:text="${#dates.format(order.createTime, 'yyyy-MM-dd HH:mm:ss')}">时间</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">顾客姓名</div>
+            <div class="info-value" th:text="${order.customer?.user?.username}">顾客名</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">联系电话</div>
+            <div class="info-value" th:text="${order.customer?.user?.phone ?: '暂无'}">电话</div>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">订单类型</div>
+            <div class="info-value">
+              <span class="type-badge" th:classappend="${order.orderType.name() == 'PICKUP'} ? 'type-pickup' : 'type-delivery'"
+                    th:text="${order.orderType.name() == 'PICKUP'} ? '🏪 门店自取' : '🚚 配送到家'">类型</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">订单状态</div>
+            <div class="info-value">
+              <span class="status-badge" 
+                    th:classappend="${order.status.name() == 'PREPARING'} ? 'status-preparing' : 
+                                   (${order.status.name() == 'READY_FOR_PICKUP'} ? 'status-ready' : 
+                                   (${order.status.name() == 'DELIVERING'} ? 'status-delivering' : 
+                                   (${order.status.name() == 'COMPLETED'} ? 'status-completed' : 'status-cancelled')))"
+                    th:text="${order.status.description}">状态</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 自取地址 -->
+        <div class="info-item" th:if="${order.orderType.name() == 'PICKUP'}">
+          <div class="info-label">📍 自取地址</div>
+          <div class="info-value">MiniOrd技术专卖店（欢迎光临）</div>
+        </div>
+
+        <!-- 配送地址 -->
+        <div class="info-item" th:if="${order.orderType.name() == 'DELIVERY'}">
+          <div class="info-label">📍 配送地址</div>
+          <div class="info-value" th:text="${order.customer?.address ?: '暂无地址信息'}">地址</div>
+        </div>
+
+        <!-- 配送员信息 -->
+        <div class="delivery-info" th:if="${order.deliveryPerson != null}">
+          <div class="info-label">🚴 配送员</div>
+          <div class="info-value" th:text="${order.deliveryPerson.username}">配送员名</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 商品明细卡片 -->
+    <div class="detail-card">
+      <div class="card-header">
+        <h2>🛒 商品明细</h2>
+      </div>
+      <div class="card-body">
+        <div class="order-items">
+          <div class="item-row" th:each="item : ${order.orderItems}">
+            <div>
+              <div class="item-name" th:text="${item.food?.name ?: '菜品 #' + item.food?.id}">菜品名</div>
+              <div class="item-qty">× <span th:text="${item.quantity}">1</span></div>
+            </div>
+            <div class="item-subtotal">¥<span th:text="${item.subtotal}">0</span></div>
+          </div>
+        </div>
+
+        <div class="total-row">
+          <span class="total-label">订单总价</span>
+          <span class="total-value" th:text="${order.totalPrice}">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="detail-card" th:if="${order.status.name() != 'COMPLETED' && order.status.name() != 'CANCELLED'}">
+      <div class="card-body">
+        <div class="action-buttons">
+          <a th:href="@{/merchant/orders}" class="btn btn-secondary">返回列表</a>
+          
+          <form th:if="${order.status.name() == 'PREPARING'}" th:action="@{/merchant/order/ready/{id}(id=${order.id})}" method="post" style="flex:1;">
+            <button type="submit" class="btn btn-success">✅ 完成制作</button>
+          </form>
+          
+          <form th:if="${order.status.name() != 'CANCELLED'}" th:action="@{/merchant/order/cancel/{id}(id=${order.id})}" method="post" style="flex:1;">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('确定要取消这个订单吗？')">❌ 取消订单</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- 已完成/已取消订单只显示返回按钮 -->
+    <div class="detail-card" th:if="${order.status.name() == 'COMPLETED' || order.status.name() == 'CANCELLED'}">
+      <div class="card-body">
+        <a th:href="@{/merchant/orders}" class="btn btn-secondary" style="width:100%;">← 返回订单列表</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

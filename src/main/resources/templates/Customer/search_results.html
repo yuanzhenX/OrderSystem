@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+    <meta charset="UTF-8">
+    <title>搜索结果</title>
+    <style>
+        /* 麦当劳风格配色 */
+        :root {
+            --primary: #DA291C;
+            --secondary: #FFC72C;
+            --accent: #FFD700;
+            --dark: #1C1C1C;
+            --light: #FFF8DC;
+            --gray: #E8E8E8;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 顶部导航 */
+        .header {
+            background: linear-gradient(135deg, var(--primary), #B71C1C);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .logo::before {
+            content: "🍔";
+            margin-right: 10px;
+            font-size: 28px;
+        }
+
+        .search-results-container {
+            max-width: 1200px;
+            margin: 100px auto 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .search-header {
+            padding: 15px 0;
+            border-bottom: 3px solid var(--secondary);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-header h2 {
+            color: var(--primary);
+            margin: 0;
+        }
+
+        /* 返回按钮 - 麦当劳风格 */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--secondary), #FFB300);
+            color: var(--dark);
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 199, 44, 0.3);
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 199, 44, 0.4);
+            background: linear-gradient(135deg, #FFB300, var(--secondary));
+        }
+
+        .back-btn::before {
+            content: "←";
+            font-size: 16px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .food-card {
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            background: white;
+        }
+
+        .food-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+
+        .food-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .food-card:hover .food-image {
+            transform: scale(1.05);
+        }
+
+        .food-info {
+            padding: 18px;
+            background: white;
+        }
+
+        .food-name {
+            font-weight: 600;
+            font-size: 16px;
+            margin: 0 0 8px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--dark);
+        }
+
+        .food-price {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+
+        .no-results-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .search-results-container {
+                margin: 80px 15px 15px;
+                padding: 15px;
+            }
+
+            .search-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .results-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 15px;
+            }
+
+            .food-image {
+                height: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 顶部导航 -->
+<div class="header">
+    <div class="logo">🍔 MiniOrd技术专卖店</div>
+</div>
+
+<div class="search-results-container">
+    <div class="search-header">
+        <h2>🍟 搜索 "<span th:text="${keyword}"></span>" 的结果</h2>
+        <a th:href="@{/food/list}" class="back-btn">返回主界面</a>
+    </div>
+
+    <div th:if="${not #lists.isEmpty(results)}" class="results-grid">
+        <!-- 遍历搜索结果 -->
+        <div th:each="food : ${results}" class="food-card"
+             th:onclick="|window.location.href='/food/${food.id}/detail';|">
+            <img th:src="${food.image}" alt="菜品图片" class="food-image">
+            <div class="food-info">
+                <h3 class="food-name" th:text="${food.name}"></h3>
+                <p class="food-price" th:text="'¥' + ${food.price}"></p>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(results)}" class="no-results">
+        <div class="no-results-icon">😢</div>
+        <p style="font-size: 18px; margin-bottom: 20px;">没有找到匹配的菜品</p>
+        <a th:href="@{/food/list}" class="back-btn">返回主界面</a>
+    </div>
+</div>
+</body>
+</html>

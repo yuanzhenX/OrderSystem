@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>订单详情</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #DA291C;
+      --secondary: #FFC72C;
+      --accent: #FFD700;
+      --dark: #1C1C1C;
+      --light: #FFF8DC;
+      --gray: #E8E8E8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #FFF8DC 0%, #FFE4B5 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      background: white;
+      color: var(--primary);
+      text-decoration: none;
+      border-radius: 25px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+    }
+
+    .back-btn:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateX(-5px);
+    }
+
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--dark);
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid var(--gray);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title i {
+      color: var(--primary);
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .order-number {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--dark);
+    }
+
+    .status-badge {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .status-preparing {
+      background: rgba(255, 193, 44, 0.2);
+      color: #E5A800;
+    }
+
+    .status-ready {
+      background: rgba(78, 205, 196, 0.2);
+      color: #1a7a72;
+    }
+
+    .status-delivering {
+      background: rgba(41, 128, 185, 0.2);
+      color: #2980b9;
+    }
+
+    .status-completed {
+      background: rgba(39, 174, 96, 0.2);
+      color: #27ae60;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .info-item {
+      padding: 12px 15px;
+      background: var(--light);
+      border-radius: 10px;
+    }
+
+    .info-item.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .info-label {
+      color: #888;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .info-value {
+      color: var(--dark);
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .info-value.phone {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-value.phone a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .info-value.phone a:hover {
+      text-decoration: underline;
+    }
+
+    .items-list {
+      background: var(--light);
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-quantity {
+      background: var(--secondary);
+      color: var(--dark);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .item-price {
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      margin-top: 15px;
+      border-top: 2px solid var(--gray);
+    }
+
+    .total-label {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--dark);
+    }
+
+    .total-price {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 15px 25px;
+      border: none;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #B71C1C);
+      color: white;
+      box-shadow: 0 4px 10px rgba(218, 41, 28, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(218, 41, 28, 0.4);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #27ae60, #1e8449);
+      color: white;
+      box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3);
+    }
+
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(39, 174, 96, 0.4);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--gray), #d0d0d0);
+      color: var(--dark);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+    }
+
+    .alert {
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-success {
+      background: rgba(39, 174, 96, 0.15);
+      color: #27ae60;
+      border-left: 4px solid #27ae60;
+    }
+
+    .alert-danger {
+      background: rgba(218, 41, 28, 0.15);
+      color: var(--primary);
+      border-left: 4px solid var(--primary);
+    }
+
+    @media (max-width: 600px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div th:if="${success}" class="alert alert-success">
+      <i class="fas fa-check-circle"></i>
+      <span th:text="${success}"></span>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger">
+      <i class="fas fa-exclamation-circle"></i>
+      <span th:text="${error}"></span>
+    </div>
+
+    <!-- 返回按钮 -->
+    <a th:href="@{/delivery/dashboard}" class="back-btn">
+      <i class="fas fa-arrow-left"></i> 返回工作台
+    </a>
+
+    <!-- 订单信息 -->
+    <div class="card">
+      <div class="order-header">
+        <span class="order-number">
+          <i class="fas fa-receipt"></i>
+          订单 <span th:text="${order.orderNumber}">#00001</span>
+        </span>
+        <span class="status-badge" th:classappend="${order.status.name() == 'PREPARING'} ? 'status-preparing' : (${order.status.name() == 'READY_FOR_PICKUP'} ? 'status-ready' : (${order.status.name() == 'DELIVERING'} ? 'status-delivering' : 'status-completed'))">
+          <i class="fas fa-circle" style="font-size: 8px;"></i>
+          <span th:text="${order.status.description}">状态</span>
+        </span>
+      </div>
+
+      <div class="card-title">
+        <i class="fas fa-user"></i> 顾客信息
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">顾客姓名</div>
+          <div class="info-value" th:text="${order.customer.user.name}">张三</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">联系电话</div>
+          <div class="info-value phone">
+            <i class="fas fa-phone"></i>
+            <span th:text="${order.customer.phone}">138****8888</span>
+          </div>
+        </div>
+        <div class="info-item full-width">
+          <div class="info-label">配送地址</div>
+          <div class="info-value">
+            <i class="fas fa-map-marker-alt" style="color: var(--primary);"></i>
+            <span th:text="${order.customer.address}">XX市XX区XX路XX号</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 商品明细 -->
+    <div class="card">
+      <div class="card-title">
+        <i class="fas fa-utensils"></i> 商品明细
+      </div>
+
+      <div class="items-list">
+        <div class="item-row" th:each="item : ${order.orderItems}">
+          <div class="item-name">
+            <span class="item-quantity" th:text="${item.quantity}">1</span>
+            <span th:text="${item.food.name}">汉堡</span>
+          </div>
+          <div class="item-price">
+            ¥<span th:text="${#numbers.formatDecimal(item.subtotal, 1, 2)}">0.00</span>
+          </div>
+        </div>
+
+        <div class="total-row">
+          <span class="total-label">订单总价</span>
+          <span class="total-price">
+            ¥<span th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2)}">0.00</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="card">
+      <div class="actions">
+        <!-- 可抢订单 - 接单按钮 -->
+        <form th:if="${order.status.name() == 'READY_FOR_PICKUP'}" 
+              th:action="@{/delivery/order/accept/{id}(id=${order.id})}" 
+              method="post" style="flex: 1;">
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            <i class="fas fa-hand-paper"></i> 立即接单
+          </button>
+        </form>
+
+        <!-- 我的配送中 - 完成配送按钮 -->
+        <form th:if="${order.status.name() == 'DELIVERING'}" 
+              th:action="@{/delivery/order/complete/{id}(id=${order.id})}" 
+              method="post" style="flex: 1;">
+          <button type="submit" class="btn btn-success" style="width: 100%;">
+            <i class="fas fa-check-circle"></i> 完成配送
+          </button>
+        </form>
+
+        <a th:href="@{/delivery/dashboard}" class="btn btn-secondary">
+          <i class="fas fa-arrow-left"></i> 返回
+        </a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,738 @@
+<!--<!DOCTYPE html>-->
+<!--<html xmlns:th="http://www.thymeleaf.org" lang="">-->
+<!--<head>-->
+<!--  <meta charset="UTF-8">-->
+<!--  <title>订单历史</title>-->
+<!--  <style>-->
+<!--    :root {-->
+<!--      &#45;&#45;primary: #FF6B6B;-->
+<!--      &#45;&#45;secondary: #4ECDC4;-->
+<!--      &#45;&#45;accent: #FFE66D;-->
+<!--      &#45;&#45;dark: #292F36;-->
+<!--      &#45;&#45;light: #F7FFF7;-->
+<!--      &#45;&#45;gray: #E0E0E0;-->
+<!--    }-->
+
+<!--    body {-->
+<!--      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;-->
+<!--      background-color: var(&#45;&#45;light);-->
+<!--      color: var(&#45;&#45;dark);-->
+<!--      margin: 0;-->
+<!--      padding: 0;-->
+<!--    }-->
+
+<!--    .back-link {-->
+<!--      display: inline-block;-->
+<!--      margin: 25px;-->
+<!--      padding: 10px 20px;-->
+<!--      background-color: white;-->
+<!--      color: var(&#45;&#45;dark);-->
+<!--      text-decoration: none;-->
+<!--      border-radius: 30px;-->
+<!--      box-shadow: 0 3px 6px rgba(0,0,0,0.1);-->
+<!--      transition: all 0.3s ease;-->
+<!--      font-weight: 500;-->
+<!--    }-->
+
+<!--    .back-link:hover {-->
+<!--      transform: translateY(-2px);-->
+<!--      box-shadow: 0 6px 12px rgba(0,0,0,0.15);-->
+<!--      color: var(&#45;&#45;primary);-->
+<!--    }-->
+
+<!--    .back-link::before {-->
+<!--      content: "←";-->
+<!--      margin-right: 8px;-->
+<!--    }-->
+
+<!--    .container {-->
+<!--      max-width: 1000px;-->
+<!--      margin: 20px auto;-->
+<!--      padding: 30px;-->
+<!--      background-color: white;-->
+<!--      border-radius: 15px;-->
+<!--      box-shadow: 0 10px 30px rgba(0,0,0,0.08);-->
+<!--    }-->
+
+<!--    .container h2 {-->
+<!--      color: var(&#45;&#45;dark);-->
+<!--      font-size: 28px;-->
+<!--      margin-bottom: 25px;-->
+<!--      padding-bottom: 10px;-->
+<!--      border-bottom: 3px solid var(&#45;&#45;secondary);-->
+<!--      display: inline-block;-->
+<!--    }-->
+
+<!--    .order-list {-->
+<!--      margin-top: 30px;-->
+<!--    }-->
+
+<!--    .empty-orders {-->
+<!--      text-align: center;-->
+<!--      padding: 50px 0;-->
+<!--      color: #666;-->
+<!--    }-->
+
+<!--    .empty-orders svg {-->
+<!--      font-size: 60px;-->
+<!--      margin-bottom: 20px;-->
+<!--      color: var(&#45;&#45;gray);-->
+<!--    }-->
+
+<!--    .order-item {-->
+<!--      border: none;-->
+<!--      border-radius: 12px;-->
+<!--      padding: 25px;-->
+<!--      margin-bottom: 25px;-->
+<!--      background-color: white;-->
+<!--      box-shadow: 0 5px 15px rgba(0,0,0,0.05);-->
+<!--      transition: all 0.3s ease;-->
+<!--      position: relative;-->
+<!--      overflow: hidden;-->
+<!--    }-->
+
+<!--    .order-item:hover {-->
+<!--      transform: translateY(-5px);-->
+<!--      box-shadow: 0 8px 25px rgba(0,0,0,0.1);-->
+<!--    }-->
+
+<!--    .order-item::before {-->
+<!--      content: "";-->
+<!--      position: absolute;-->
+<!--      top: 0;-->
+<!--      left: 0;-->
+<!--      width: 6px;-->
+<!--      height: 100%;-->
+<!--      background: linear-gradient(to bottom, var(&#45;&#45;primary), var(&#45;&#45;secondary));-->
+<!--    }-->
+
+<!--    .order-info {-->
+<!--      display: flex;-->
+<!--      justify-content: space-between;-->
+<!--      margin-bottom: 20px;-->
+<!--      align-items: flex-start;-->
+<!--    }-->
+
+<!--    .order-number {-->
+<!--      font-weight: bold;-->
+<!--      font-size: 18px;-->
+<!--      color: var(&#45;&#45;dark);-->
+<!--    }-->
+
+<!--    .order-time {-->
+<!--      color: #666;-->
+<!--      font-size: 14px;-->
+<!--      margin-top: 5px;-->
+<!--    }-->
+
+<!--    .order-status {-->
+<!--      font-weight: bold;-->
+<!--      padding: 6px 15px;-->
+<!--      border-radius: 20px;-->
+<!--      font-size: 14px;-->
+<!--    }-->
+
+<!--    /* 不同订单状态的颜色 */-->
+<!--    .status-PENDING {-->
+<!--      background-color: #FFF3CD;-->
+<!--      color: #856404;-->
+<!--    }-->
+
+<!--    .status-PAID {-->
+<!--      background-color: #D4EDDA;-->
+<!--      color: #155724;-->
+<!--    }-->
+
+<!--    .status-DELIVERED {-->
+<!--      background-color: #D1ECF1;-->
+<!--      color: #0C5460;-->
+<!--    }-->
+
+<!--    .status-CANCELLED {-->
+<!--      background-color: #F8D7DA;-->
+<!--      color: #721C24;-->
+<!--    }-->
+
+<!--    .order-items {-->
+<!--      margin-top: 20px;-->
+<!--      border-top: 1px dashed var(&#45;&#45;gray);-->
+<!--      padding-top: 15px;-->
+<!--    }-->
+
+<!--    .order-items h4 {-->
+<!--      margin: 0 0 15px 0;-->
+<!--      color: var(&#45;&#45;dark);-->
+<!--      font-size: 16px;-->
+<!--      display: flex;-->
+<!--      align-items: center;-->
+<!--    }-->
+
+<!--    .order-items h4::before {-->
+<!--      content: "🍽️";-->
+<!--      margin-right: 8px;-->
+<!--    }-->
+
+<!--    .order-item-details {-->
+<!--      display: flex;-->
+<!--      justify-content: space-between;-->
+<!--      padding: 10px 0;-->
+<!--      border-bottom: 1px solid rgba(0,0,0,0.05);-->
+<!--    }-->
+
+<!--    .order-item-details:last-child {-->
+<!--      border-bottom: none;-->
+<!--    }-->
+
+<!--    .order-item-name {-->
+<!--      color: var(&#45;&#45;dark);-->
+<!--    }-->
+
+<!--    .order-item-price {-->
+<!--      color: var(&#45;&#45;primary);-->
+<!--      font-weight: bold;-->
+<!--    }-->
+
+<!--    .order-total {-->
+<!--      text-align: right;-->
+<!--      font-weight: bold;-->
+<!--      margin-top: 20px;-->
+<!--      font-size: 18px;-->
+<!--      color: var(&#45;&#45;dark);-->
+<!--    }-->
+
+<!--    .order-total span:last-child {-->
+<!--      color: var(&#45;&#45;primary);-->
+<!--      font-size: 20px;-->
+<!--      margin-left: 10px;-->
+<!--    }-->
+
+<!--    .order-detail-link {-->
+<!--      display: inline-block;-->
+<!--      margin-top: 15px;-->
+<!--      padding: 8px 20px;-->
+<!--      background-color: var(&#45;&#45;light);-->
+<!--      color: var(&#45;&#45;dark);-->
+<!--      text-decoration: none;-->
+<!--      border-radius: 20px;-->
+<!--      font-size: 14px;-->
+<!--      transition: all 0.3s ease;-->
+<!--      border: 1px solid var(&#45;&#45;gray);-->
+<!--    }-->
+
+<!--    .order-detail-link:hover {-->
+<!--      background-color: var(&#45;&#45;secondary);-->
+<!--      color: white;-->
+<!--      border-color: var(&#45;&#45;secondary);-->
+<!--    }-->
+
+<!--    /* 响应式设计 */-->
+<!--    @media (max-width: 768px) {-->
+<!--      .container {-->
+<!--        margin: 10px;-->
+<!--        padding: 20px;-->
+<!--      }-->
+
+<!--      .order-info {-->
+<!--        flex-direction: column;-->
+<!--      }-->
+
+<!--      .order-status {-->
+<!--        margin-top: 10px;-->
+<!--        align-self: flex-start;-->
+<!--      }-->
+<!--    }-->
+<!--  </style>-->
+<!--</head>-->
+<!--<body>-->
+<!--<a href="/food/list" class="back-link">返回菜品列表</a>-->
+
+<!--<div class="container">-->
+<!--  <h2>订单历史</h2>-->
+
+<!--  <div class="order-list">-->
+<!--    <div th:if="${orders.isEmpty()}" class="empty-orders">-->
+<!--      <div>📦</div>-->
+<!--      <p>暂无订单记录</p>-->
+<!--      <a href="/food/list" class="back-link" style="margin: 20px auto 0;">去点餐</a>-->
+<!--    </div>-->
+
+<!--    <div th:each="order : ${orders}" class="order-item">-->
+<!--      <div class="order-info">-->
+<!--        <div>-->
+<!--          <p class="order-number" th:text="'订单号: ' + ${order.orderNumber}">订单号: ORD123456</p>-->
+<!--          <p class="order-time" th:text="'下单时间: ' + ${#dates.format(order.createTime, 'yyyy-MM-dd HH:mm:ss')}">下单时间: 2025-05-18 10:30:00</p>-->
+<!--        </div>-->
+<!--      </div>-->
+
+<!--      <div class="order-total">-->
+<!--        <span>总计: </span>-->
+<!--        <span th:text="'¥' + ${order.totalPrice}">0.00</span>-->
+<!--      </div>-->
+
+<!--      <a th:href="@{/order/detail/{orderNumber}(orderNumber=${order.orderNumber})}" class="order-detail-link">查看详情</a>-->
+<!--    </div>-->
+<!--  </div>-->
+<!--</div>-->
+<!--</body>-->
+<!--</html>-->
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+  <meta charset="UTF-8">
+  <title>订单历史</title>
+  <style>
+    :root {
+      --primary: #DA291C;
+      --secondary: #FFC72C;
+      --accent: #FFD700;
+      --dark: #1C1C1C;
+      --light: #FFF8DC;
+      --gray: #E8E8E8;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      min-height: 100vh;
+      background-color: var(--light);
+      color: var(--dark);
+    }
+
+    /* 头部样式 */
+    .header {
+      background: linear-gradient(135deg, var(--primary), #FF8E8E);
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      display: flex;
+      align-items: center;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .logo::before {
+      content: "🍴";
+      margin-right: 10px;
+      font-size: 28px;
+    }
+
+    /* 左侧导航菜单 */
+    .sidebar {
+      width: 160px;
+      background-color: white;
+      padding: 90px 20px 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      box-shadow: 3px 0 15px rgba(0,0,0,0.1);
+      z-index: 90;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .nav-item {
+      margin-bottom: 8px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      color: var(--dark);
+      text-decoration: none;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      font-size: 15px;
+    }
+
+    .nav-item:hover .nav-link {
+      background-color: rgba(255, 107, 107, 0.1);
+      color: var(--primary);
+      transform: translateX(5px);
+    }
+
+    .nav-item:hover .submenu {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .nav-link::before {
+      content: "•";
+      color: var(--primary);
+      margin-right: 10px;
+      font-size: 20px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .nav-link:hover::before, .nav-link.active::before {
+      opacity: 1;
+    }
+
+    /* 分类子菜单 */
+    .submenu {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0 20px;
+      display: none;
+      border-left: 2px dashed rgba(78, 205, 196, 0.3);
+    }
+
+    .submenu.show {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .submenu .nav-link {
+      padding: 8px 15px;
+      font-size: 14px;
+    }
+
+    /* 主内容区域 */
+    .main-content {
+      flex: 1;
+      margin-left: 200px;
+      padding: 90px 30px 30px;
+      width: calc(100% - 230px);
+      background-color: white;
+      min-height: calc(100vh - 120px);
+      border-radius: 15px 0 0 0;
+      box-shadow: -5px 0 15px rgba(0,0,0,0.05);
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .container h2 {
+      color: var(--dark);
+      font-size: 28px;
+      margin-bottom: 25px;
+      padding-bottom: 10px;
+      border-bottom: 3px solid var(--secondary);
+      display: inline-block;
+    }
+
+    .order-list {
+      margin-top: 30px;
+    }
+
+    .empty-orders {
+      text-align: center;
+      padding: 50px 0;
+      color: #666;
+    }
+
+    .empty-orders svg {
+      font-size: 60px;
+      margin-bottom: 20px;
+      color: var(--gray);
+    }
+
+    .order-item {
+      border: none;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 25px;
+      background-color: white;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .order-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .order-item::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 100%;
+      background: linear-gradient(to bottom, var(--primary), var(--secondary));
+    }
+
+    .order-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      align-items: flex-start;
+    }
+
+    .order-number {
+      font-weight: bold;
+      font-size: 18px;
+      color: var(--dark);
+    }
+
+    .order-time {
+      color: #666;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .order-status {
+      font-weight: bold;
+      padding: 6px 15px;
+      border-radius: 20px;
+      font-size: 14px;
+    }
+
+    /* 不同订单状态的颜色 */
+    .status-PENDING {
+      background-color: #FFF3CD;
+      color: #856404;
+    }
+
+    .status-PAID {
+      background-color: #D4EDDA;
+      color: #155724;
+    }
+
+    .status-DELIVERED {
+      background-color: #D1ECF1;
+      color: #0C5460;
+    }
+
+    .status-CANCELLED {
+      background-color: #F8D7DA;
+      color: #721C24;
+    }
+
+    .order-items {
+      margin-top: 20px;
+      border-top: 1px dashed var(--gray);
+      padding-top: 15px;
+    }
+
+    .order-items h4 {
+      margin: 0 0 15px 0;
+      color: var(--dark);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+    }
+
+    .order-items h4::before {
+      content: "🍽️";
+      margin-right: 8px;
+    }
+
+    .order-item-details {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .order-item-details:last-child {
+      border-bottom: none;
+    }
+
+    .order-item-name {
+      color: var(--dark);
+    }
+
+    .order-item-price {
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .order-total {
+      text-align: right;
+      font-weight: bold;
+      margin-top: 20px;
+      font-size: 18px;
+      color: var(--dark);
+    }
+
+    .order-total span:last-child {
+      color: var(--primary);
+      font-size: 20px;
+      margin-left: 10px;
+    }
+
+    .order-detail-link {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 8px 20px;
+      background-color: var(--light);
+      color: var(--dark);
+      text-decoration: none;
+      border-radius: 20px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      border: 1px solid var(--gray);
+    }
+
+    .order-detail-link:hover {
+      background-color: var(--secondary);
+      color: white;
+      border-color: var(--secondary);
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        width: 220px;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding-top: 80px;
+        width: 100%;
+      }
+
+      .container {
+        padding: 20px;
+      }
+
+      .order-info {
+        flex-direction: column;
+      }
+
+      .order-status {
+        margin-top: 10px;
+        align-self: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- 顶部导航栏 -->
+<div class="header">
+  <div class="logo">
+    <span>🍔 您好，欢迎 </span>
+    <span th:text="${customer.user.username}" class="text-accent">用户</span>
+    <span> 光临</span>
+  </div>
+</div>
+
+<!-- 左侧导航菜单 -->
+<div class="sidebar">
+  <ul class="nav-menu">
+    <li class="nav-item">
+      <a href="/food/list" class="nav-link">点餐</a>
+      <ul id="foodSubmenu" class="submenu">
+        <li class="nav-item">
+          <a href="/food/list?type=MAIN" class="nav-link">主菜</a>
+        </li>
+        <li class="nav-item">
+          <a href="/food/list?type=DESSERT" class="nav-link">甜品</a>
+        </li>
+        <li class="nav-item">
+          <a href="/food/list?type=DRINK" class="nav-link">饮料</a>
+        </li>
+      </ul>
+    </li>
+    <li class="nav-item">
+      <a href="/order/history" class="nav-link active">历史订单</a>
+    </li>
+    <li class="nav-item">
+      <a href="/customer/auth/profile/edit" class="nav-link">修改个人信息</a>
+    </li>
+  </ul>
+</div>
+
+<!-- 主内容区域 -->
+<div class="main-content">
+  <div class="container">
+    <h2>订单历史</h2>
+
+    <div class="order-list">
+      <div th:if="${orders.isEmpty()}" class="empty-orders">
+        <div>📦</div>
+        <p>暂无订单记录</p>
+        <a href="/food/list" class="order-detail-link" style="margin: 20px auto 0;">去点餐</a>
+      </div>
+
+      <div th:each="order : ${orders}" class="order-item">
+        <div class="order-info">
+          <div>
+            <p class="order-number" th:text="'订单号: ' + ${order.orderNumber}">订单号: ORD123456</p>
+            <p class="order-time" th:text="'下单时间: ' + ${#dates.format(order.createTime, 'yyyy-MM-dd HH:mm:ss')}">下单时间: 2025-05-18 10:30:00</p>
+          </div>
+          <div class="order-status" th:classappend="'status-' + ${order.status}" th:text="${order.status.getDescription()}">PAID</div>
+        </div>
+
+        <div class="order-total">
+          <span>总计: </span>
+          <span th:text="'¥' + ${order.totalPrice}">0.00</span>
+        </div>
+
+        <a th:href="@{/order/detail/{orderNumber}(orderNumber=${order.orderNumber})}" class="order-detail-link">查看详情</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 侧边栏动效
+  document.addEventListener('DOMContentLoaded', function() {
+    const navItem = document.querySelector('.nav-item');
+    const submenu = document.getElementById('foodSubmenu');
+
+    // 防止鼠标移出时立即收起（增加延迟）
+    let hideTimeout;
+
+    navItem.addEventListener('mouseenter', function() {
+      clearTimeout(hideTimeout);
+      submenu.classList.add('show');
+    });
+
+    navItem.addEventListener('mouseleave', function() {
+      hideTimeout = setTimeout(() => {
+        submenu.classList.remove('show');
+      }, 300); // 300ms延迟
+    });
+
+    // 子菜单也添加事件，防止移入子菜单时触发mouseleave
+    submenu.addEventListener('mouseenter', function() {
+      clearTimeout(hideTimeout);
+    });
+
+    submenu.addEventListener('mouseleave', function() {
+      hideTimeout = setTimeout(() => {
+        submenu.classList.remove('show');
+      }, 200);
+    });
+  });
+</script>
+</body>
+</html>

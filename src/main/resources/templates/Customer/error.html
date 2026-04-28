@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+  <meta charset="UTF-8">
+  <title>错误提示</title>
+  <style>
+    :root {
+      --primary: #FF6B6B;
+      --secondary: #4ECDC4;
+      --accent: #FFE66D;
+      --dark: #292F36;
+      --light: #F7FFF7;
+      --gray: #E0E0E0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--light);
+      color: var(--dark);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      text-align: center;
+    }
+
+    .error-container {
+      max-width: 600px;
+      padding: 40px;
+      background-color: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .error-container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 8px;
+      height: 100%;
+      background: linear-gradient(to bottom, var(--primary), var(--secondary));
+    }
+
+    h1 {
+      color: var(--primary);
+      font-size: 36px;
+      margin-bottom: 20px;
+    }
+
+    .error-icon {
+      font-size: 60px;
+      margin-bottom: 20px;
+      color: var(--primary);
+    }
+
+    .error-message {
+      font-size: 20px;
+      margin-bottom: 30px;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    .jump {
+      margin-top: 30px;
+    }
+
+    .jump a {
+      display: inline-block;
+      padding: 12px 30px;
+      background: linear-gradient(135deg, var(--secondary), #FFB300);
+      color: var(--dark);
+      text-decoration: none;
+      border-radius: 30px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(255, 199, 44, 0.3);
+    }
+
+    .jump a:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(255, 199, 44, 0.4);
+    }
+  </style>
+</head>
+<body>
+<div class="error-container">
+  <div class="error-icon">⚠️</div>
+  <p class="error-message" th:text="${errorMessage}">错误信息</p>
+  <p class="jump">
+    <a href="/food/list">返回主界面</a>
+  </p>
+</div>
+</body>
+</html>

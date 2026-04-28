@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>配送员工作台</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #DA291C;
+      --secondary: #FFC72C;
+      --accent: #FFD700;
+      --dark: #1C1C1C;
+      --light: #FFF8DC;
+      --gray: #E8E8E8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #FFF8DC 0%, #FFE4B5 100%);
+      min-height: 100vh;
+    }
+
+    /* 顶部导航 */
+    .navbar {
+      background: linear-gradient(135deg, var(--primary), #B71C1C);
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .navbar-brand {
+      color: white;
+      font-size: 22px;
+      font-weight: bold;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .navbar-brand:hover {
+      color: var(--secondary);
+    }
+
+    .navbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .user-info {
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 20px;
+      border: none;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: white;
+      border: 2px solid white;
+    }
+
+    .btn-outline:hover {
+      background: white;
+      color: var(--primary);
+    }
+
+    /* 主容器 */
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    /* 统计卡片 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+
+    .stat-icon {
+      font-size: 40px;
+      margin-bottom: 15px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: bold;
+      color: var(--dark);
+    }
+
+    .stat-label {
+      color: #666;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      background: white;
+      padding: 10px;
+      border-radius: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 15px 20px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #666;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), #B71C1C);
+      color: white;
+      box-shadow: 0 4px 10px rgba(218, 41, 28, 0.3);
+    }
+
+    .tab-btn:not(.active):hover {
+      background: var(--light);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* 订单卡片 */
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .order-card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+    }
+
+    .order-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--gray);
+    }
+
+    .order-number {
+      font-weight: bold;
+      color: var(--dark);
+      font-size: 16px;
+    }
+
+    .status-badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-preparing {
+      background: rgba(255, 193, 44, 0.2);
+      color: #E5A800;
+    }
+
+    .status-ready {
+      background: rgba(78, 205, 196, 0.2);
+      color: #1a7a72;
+    }
+
+    .status-delivering {
+      background: rgba(41, 128, 185, 0.2);
+      color: #2980b9;
+    }
+
+    .status-completed {
+      background: rgba(39, 174, 96, 0.2);
+      color: #27ae60;
+    }
+
+    .status-cancelled {
+      background: rgba(192, 57, 43, 0.2);
+      color: #c0392b;
+    }
+
+    .order-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-item i {
+      color: var(--primary);
+    }
+
+    .info-label {
+      color: #888;
+      font-size: 13px;
+    }
+
+    .info-value {
+      color: var(--dark);
+      font-weight: 500;
+    }
+
+    .order-items {
+      background: var(--light);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      color: #666;
+    }
+
+    .order-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .total-price {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .order-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #B71C1C);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(218, 41, 28, 0.4);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #27ae60, #1e8449);
+      color: white;
+    }
+
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(39, 174, 96, 0.4);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--secondary), #E5A800);
+      color: var(--dark);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+    }
+
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #888;
+    }
+
+    .empty-state i {
+      font-size: 60px;
+      margin-bottom: 20px;
+      color: var(--gray);
+    }
+
+    .empty-state h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    /* 提示信息 */
+    .alert {
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-success {
+      background: rgba(39, 174, 96, 0.15);
+      color: #27ae60;
+      border-left: 4px solid #27ae60;
+    }
+
+    .alert-danger {
+      background: rgba(218, 41, 28, 0.15);
+      color: var(--primary);
+      border-left: 4px solid var(--primary);
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 15px;
+      }
+
+      .container {
+        padding: 0 15px;
+      }
+
+      .order-actions {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .order-actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <nav class="navbar">
+    <a th:href="@{/delivery/dashboard}" class="navbar-brand">
+      <i class="fas fa-motorcycle"></i> 配送员工作台
+    </a>
+    <div class="navbar-actions">
+      <div class="user-info">
+        <i class="fas fa-user"></i>
+        <span th:text="${deliveryPerson.user.username}">配送员</span>
+        <span style="opacity: 0.7; font-size: 12px;">( 已完成 <span th:text="${completedCount}">0</span> 单 )</span>
+      </div>
+      <a th:href="@{/delivery/auth/logout}" class="btn btn-outline">
+        <i class="fas fa-sign-out-alt"></i> 退出
+      </a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- 提示信息 -->
+    <div th:if="${success}" class="alert alert-success">
+      <i class="fas fa-check-circle"></i>
+      <span th:text="${success}"></span>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger">
+      <i class="fas fa-exclamation-circle"></i>
+      <span th:text="${error}"></span>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-value" th:text="${availableOrders}">0</div>
+        <div class="stat-label">待抢订单</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🚴</div>
+        <div class="stat-value" th:text="${myDeliveryCount}">0</div>
+        <div class="stat-label">配送中</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value" th:text="${completedCount}">0</div>
+        <div class="stat-label">已完成</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-value" th:text="${deliveryPerson.ordersTaken}">0</div>
+        <div class="stat-label">累计接单</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('available')">
+        <i class="fas fa-list"></i> 可抢订单
+      </button>
+      <button class="tab-btn" onclick="switchTab('my-orders')">
+        <i class="fas fa-motorcycle"></i> 我的配送
+      </button>
+      <button class="tab-btn" onclick="switchTab('history')">
+        <i class="fas fa-history"></i> 历史记录
+      </button>
+    </div>
+
+    <!-- 可抢订单 -->
+    <div id="available" class="tab-content active">
+      <div class="order-list" th:if="${not #lists.isEmpty(availableOrdersList)}">
+        <div class="order-card" th:each="order : ${availableOrdersList}">
+          <div class="order-header">
+            <span class="order-number">
+              <i class="fas fa-receipt"></i>
+              订单号: <span th:text="${order.orderNumber}">#00001</span>
+            </span>
+            <span class="status-badge status-ready">
+              <i class="fas fa-clock"></i> 待接单
+            </span>
+          </div>
+
+          <div class="order-info">
+            <div class="info-item">
+              <i class="fas fa-user"></i>
+              <span class="info-label">顾客:</span>
+              <span class="info-value" th:text="${order.customer.user.name}">张三</span>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-phone"></i>
+              <span class="info-label">电话:</span>
+              <span class="info-value" th:text="${order.customer.phone}">138****8888</span>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-map-marker-alt"></i>
+              <span class="info-label">地址:</span>
+              <span class="info-value" th:text="${order.customer.address}">XX市XX区XX路</span>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-clock"></i>
+              <span class="info-label">下单时间:</span>
+              <span class="info-value" th:text="${#temporals.format(order.createTime, 'HH:mm')}">12:30</span>
+            </div>
+          </div>
+
+          <div class="order-items">
+            <div class="order-item" th:each="item : ${order.orderItems}">
+              <span><span th:text="${item.quantity}">1</span>x <span th:text="${item.food.name}">汉堡</span></span>
+              <span>¥<span th:text="${#numbers.formatDecimal(item.subtotal, 1, 2)}">0.00</span></span>
+            </div>
+          </div>
+
+          <div class="order-footer">
+            <span class="total-price">
+              合计: ¥<span th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2)}">0.00</span>
+            </span>
+            <div class="order-actions">
+              <a th:href="@{/delivery/order/detail/{id}(id=${order.id})}" class="btn btn-secondary">
+                <i class="fas fa-eye"></i> 查看详情
+              </a>
+              <form th:action="@{/delivery/order/accept/{id}(id=${order.id})}" method="post" style="display: inline;">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-hand-paper"></i> 立即接单
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" th:if="${#lists.isEmpty(availableOrdersList)}">
+        <i class="fas fa-box-open"></i>
+        <h3>暂无可抢订单</h3>
+        <p>请稍后再来看看，或者刷新页面</p>
+      </div>
+    </div>
+
+    <!-- 我的配送 -->
+    <div id="my-orders" class="tab-content">
+      <div class="order-list" th:if="${not #lists.isEmpty(myDeliveryOrders)}">
+        <div class="order-card" th:each="order : ${myDeliveryOrders}">
+          <div class="order-header">
+            <span class="order-number">
+              <i class="fas fa-receipt"></i>
+              订单号: <span th:text="${order.orderNumber}">#00001</span>
+            </span>
+            <span class="status-badge status-delivering">
+              <i class="fas fa-motorcycle"></i> 配送中
+            </span>
+          </div>
+
+          <div class="order-info">
+            <div class="info-item">
+              <i class="fas fa-user"></i>
+              <span class="info-label">顾客:</span>
+              <span class="info-value" th:text="${order.customer.user.name}">张三</span>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-phone"></i>
+              <span class="info-label">电话:</span>
+              <span class="info-value" th:text="${order.customer.phone}">138****8888</span>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-map-marker-alt"></i>
+              <span class="info-label">地址:</span>
+              <span class="info-value" th:text="${order.customer.address}">XX市XX区XX路</span>
+            </div>
+          </div>
+
+          <div class="order-footer">
+            <span class="total-price">
+              合计: ¥<span th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2)}">0.00</span>
+            </span>
+            <div class="order-actions">
+              <a th:href="@{/delivery/order/detail/{id}(id=${order.id})}" class="btn btn-secondary">
+                <i class="fas fa-eye"></i> 查看详情
+              </a>
+              <form th:action="@{/delivery/order/complete/{id}(id=${order.id})}" method="post" style="display: inline;">
+                <button type="submit" class="btn btn-success">
+                  <i class="fas fa-check"></i> 完成配送
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" th:if="${#lists.isEmpty(myDeliveryOrders)}">
+        <i class="fas fa-inbox"></i>
+        <h3>暂无配送中的订单</h3>
+        <p>去"可抢订单"接单吧！</p>
+      </div>
+    </div>
+
+    <!-- 历史记录 -->
+    <div id="history" class="tab-content">
+      <div class="order-list" th:if="${not #lists.isEmpty(historyOrders)}">
+        <div class="order-card" th:each="order : ${historyOrders}">
+          <div class="order-header">
+            <span class="order-number">
+              <i class="fas fa-receipt"></i>
+              订单号: <span th:text="${order.orderNumber}">#00001</span>
+            </span>
+            <span class="status-badge status-completed">
+              <i class="fas fa-check-circle"></i> 已完成
+            </span>
+          </div>
+
+          <div class="order-info">
+            <div class="info-item">
+              <i class="fas fa-user"></i>
+              <span class="info-label">顾客:</span>
+              <span class="info-value" th:text="${order.customer.user.name}">张三</span>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-clock"></i>
+              <span class="info-label">完成时间:</span>
+              <span class="info-value" th:text="${#temporals.format(order.createTime, 'yyyy-MM-dd HH:mm')}">2024-01-01 12:30</span>
+            </div>
+          </div>
+
+          <div class="order-footer">
+            <span class="total-price">
+              合计: ¥<span th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2)}">0.00</span>
+            </span>
+            <div class="order-actions">
+              <a th:href="@{/delivery/order/detail/{id}(id=${order.id})}" class="btn btn-secondary">
+                <i class="fas fa-eye"></i> 查看详情
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" th:if="${#lists.isEmpty(historyOrders)}">
+        <i class="fas fa-history"></i>
+        <h3>暂无历史配送记录</h3>
+        <p>完成配送后记录会显示在这里</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabId) {
+      // 移除所有 active
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+      // 添加 active
+      event.target.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+  </script>
+</body>
+</html>

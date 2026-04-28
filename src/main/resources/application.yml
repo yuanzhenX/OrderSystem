@@ -1,0 +1,10 @@
+merchant:
+  name: "MiniOrd技术专卖店"
+  address: "广州市海珠区"
+  contact_phone: "400-123-4567"
+  business_hours: "09:00-18:00"
+  description: "专注编码20年"
+  username: ${MERCHANT_USERNAME:root}
+  password: ${MERCHANT_PASSWORD:12345678}
+  role: "MERCHANT"
+

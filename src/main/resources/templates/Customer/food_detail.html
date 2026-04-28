@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="${food.name} + '详情'">菜品详情</title>
+  <style>
+    :root {
+      --primary: #DA291C;
+      --secondary: #FFC72C;
+      --accent: #FFD700;
+      --dark: #1C1C1C;
+      --light: #FFF8DC;
+      --gray: #E8E8E8;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--light);
+      color: var(--dark);
+      margin: 0;
+      padding: 0;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin: 25px;
+      padding: 10px 20px;
+      background-color: white;
+      color: var(--dark);
+      text-decoration: none;
+      border-radius: 30px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .back-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+      color: var(--primary);
+    }
+
+    .back-link::before {
+      content: "←";
+      margin-right: 8px;
+    }
+
+    .food-detail-container {
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 30px;
+      display: flex;
+      gap: 40px;
+      background-color: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .food-detail-container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 8px;
+      height: 100%;
+      background: linear-gradient(to bottom, var(--primary), var(--secondary));
+    }
+
+    .food-detail-image {
+      width: 450px;
+      height: 350px;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      transition: transform 0.5s ease;
+    }
+
+    .food-detail-image:hover {
+      transform: scale(1.02);
+    }
+
+    .food-detail-info {
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .food-detail-info h2 {
+      font-size: 32px;
+      margin: 0 0 15px 0;
+      color: var(--dark);
+      position: relative;
+      display: inline-block;
+    }
+
+    .food-detail-info h2::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      border-radius: 2px;
+    }
+
+    .food-price {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--primary);
+      margin: 20px 0;
+      display: inline-block;
+      background: linear-gradient(135deg, rgba(255,107,107,0.1), rgba(78,205,196,0.1));
+      padding: 8px 20px;
+      border-radius: 30px;
+    }
+
+    .food-description {
+      line-height: 1.6;
+      margin: 25px 0;
+      font-size: 16px;
+      color: #555;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      margin: 30px 0;
+    }
+
+    .quantity-btn {
+      width: 40px;
+      height: 40px;
+      background-color: var(--light);
+      border: 1px solid var(--gray);
+      text-align: center;
+      cursor: pointer;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: bold;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quantity-btn:hover {
+      background-color: var(--secondary);
+      color: white;
+      border-color: var(--secondary);
+      transform: scale(1.1);
+    }
+
+    .quantity-input {
+      width: 60px;
+      height: 40px;
+      text-align: center;
+      margin: 0 15px;
+      border: 2px solid var(--gray);
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      background-color: var(--light); /* 添加背景色使其看起来不可编辑 */
+      cursor: default; /* 鼠标悬停时显示默认光标 */
+      user-select: none; /* 防止用户选择文本 */
+    }
+
+    /* 移除焦点状态样式，因为它现在是只读的 */
+    .quantity-input:focus {
+      outline: none;
+      border-color: var(--gray); /* 保持与普通状态一致 */
+      box-shadow: none;
+    }
+
+    .add-to-cart-btn {
+      background: linear-gradient(135deg, var(--secondary), #FFB300);
+      color: var(--dark);
+      border: none;
+      padding: 14px 35px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 16px;
+      font-weight: bold;
+      margin: 10px 0;
+      cursor: pointer;
+      border-radius: 30px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(255, 199, 44, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .add-to-cart-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(255, 199, 44, 0.4);
+    }
+
+    .add-to-cart-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 900px) {
+      .food-detail-container {
+        flex-direction: column;
+        padding: 20px;
+      }
+
+      .food-detail-image {
+        width: 100%;
+        height: auto;
+        max-height: 400px;
+      }
+
+      .food-detail-info h2 {
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .food-detail-container {
+        margin: 10px;
+        padding: 15px;
+      }
+
+      .quantity-control {
+        margin: 20px 0;
+      }
+
+      .add-to-cart-btn {
+        width: 100%;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+<a href="/food/list" class="back-link">返回菜品列表</a>
+
+<div class="food-detail-container">
+  <img th:src="${food.image}" alt="菜品图片" class="food-detail-image">
+  <div class="food-detail-info">
+    <h2 th:text="${food.name}">菜品名称</h2>
+    <div class="food-price" th:text="'¥' + ${food.price}">价格</div>
+    <p class="food-description" th:text="${food.description}">菜品描述</p>
+
+    <form th:action="@{/food/{id}/addToCart(id=${food.id})}" method="post">
+      <div class="quantity-control">
+        <button type="button" class="quantity-btn" onclick="changeQuantity(-1)">-</button>
+        <input type="number" id="quantity" name="quantity" value="1" min="1" class="quantity-input" readonly>
+        <button type="button" class="quantity-btn" onclick="changeQuantity(1)">+</button>
+      </div>
+      <button type="submit" class="add-to-cart-btn">加入购物车</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  function changeQuantity(change) {
+    const input = document.getElementById('quantity');
+    let newValue = parseInt(input.value) + change;
+    if (newValue < 1) newValue = 1;
+    input.value = newValue;
+  }
+</script>
+</body>
+</html>
